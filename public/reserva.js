@@ -14,9 +14,8 @@ async function iniciar() {
   const i = estado.info;
   document.title = `Reservar cita · ${i.negocio}`;
   $('#negocio').textContent = i.negocio;
-  $('#profesional').textContent = [i.profesional, i.direccion].filter(Boolean).join(' · ');
-  $('#sello').textContent = i.negocio.replace(/^(consultorio|estudio|centro|clínica)\s+/i, '').charAt(0).toUpperCase();
-  $('#pie').textContent = `${i.negocio} · Reservas en línea`;
+  $('#profesional').innerHTML = [i.profesional, i.direccion].filter(Boolean).map(t => `<span>${esc(t)}</span>`).join('');
+  $('#pie').textContent = `${i.negocio}${i.direccion ? `, ${i.direccion}` : ''}`;
   $('#avisoDemo').hidden = !i.demo;
   pintarServicios();
   enrutar();
@@ -47,13 +46,29 @@ function irAPaso(n) {
 }
 $$('[data-volver]').forEach(b => b.onclick = () => irAPaso(Number(b.dataset.volver)));
 
+const mayuscula = t => t.charAt(0).toUpperCase() + t.slice(1);
+const fechaCorta = f => { const d = fechaObj(f); return `${['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'][d.getUTCDay()]} ${d.getUTCDate()} ${nombreMes(d.getUTCMonth()).slice(0, 3)}`; };
+const masMinutos = (h, min) => { const t = Number(h.slice(0, 2)) * 60 + Number(h.slice(3)) + min; return `${String(Math.floor(t / 60)).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}`; };
+
+// Ficha de la cita: la hora cuelga a la izquierda, como en la agenda de recepción.
+function ficha({servicio, fecha, inicio, fin, datos = []}) {
+  return `<div class="ficha">
+    <div class="ficha-hora"><b>${inicio}</b><span>a ${fin}</span></div>
+    <div class="ficha-cuerpo">
+      <p class="ficha-servicio">${esc(servicio)}</p>
+      <p class="ficha-fecha">${mayuscula(fechaLarga(fecha))}</p>
+      ${datos.length ? `<dl class="ficha-datos">${datos.map(([t, v]) => `<div><dt>${t}</dt><dd>${v}</dd></div>`).join('')}</dl>` : ''}
+    </div>
+  </div>`;
+}
+
 // ---------- paso 1: servicio ----------
 
 function pintarServicios() {
   $('#servicios').innerHTML = estado.info.servicios.map(s => `
     <button class="servicio" data-id="${s.id}" aria-pressed="false">
-      <b>${esc(s.nombre)}</b><span class="precio">${dinero(s.precio)}</span>
-      <small>${esc(s.detalle)}${s.detalle ? ' · ' : ''}${duracionTexto(s.duracion)}</small>
+      <b>${esc(s.nombre)}</b><span class="detalle">${esc(s.detalle)}</span>
+      <span class="duracion">${duracionTexto(s.duracion)}</span><span class="precio">${dinero(s.precio)}</span>
     </button>`).join('');
   $$('.servicio').forEach(b => b.onclick = () => elegirServicio(Number(b.dataset.id)));
   irAPaso(1);
@@ -63,19 +78,31 @@ async function elegirServicio(id) {
   estado.servicio = estado.info.servicios.find(s => s.id === id);
   estado.fecha = estado.hora = null;
   $$('.servicio').forEach(b => b.setAttribute('aria-pressed', String(Number(b.dataset.id) === id)));
-  $('#ayuda2').textContent = `${estado.servicio.nombre} · ${duracionTexto(estado.servicio.duracion)}. Puedes reservar hasta ${estado.info.diasMax} días antes.`;
+  $('#ayuda2').textContent = `${estado.servicio.nombre}, ${duracionTexto(estado.servicio.duracion)}. Puedes reservar con hasta ${estado.info.diasMax} días de anticipación.`;
+  $('#datoServicio').textContent = estado.servicio.nombre;
+  marcarHora();
   $('#horas').innerHTML = '';
   $('#horariosTitulo').textContent = 'Elige un día en el calendario.';
   $('#a3').disabled = true;
   irAPaso(2);
   $('#dias').innerHTML = '<div class="vacio" style="grid-column:1/-1">Buscando días libres…</div>';
-  const r = await api(`/dias?servicio=${id}`);
+  let r;
+  try { r = await api(`/dias?servicio=${id}`); } catch {
+    $('#dias').innerHTML = '<div class="vacio" style="grid-column:1/-1">No pudimos cargar el calendario. Revisa tu conexión y vuelve a elegir el servicio.</div>';
+    return;
+  }
   estado.dias = Object.fromEntries(r.dias.map(d => [d.fecha, d.libres]));
   estado.rango = [r.desde, r.hasta];
   estado.mes = r.desde.slice(0, 7);
   pintarMes();
   const primero = r.dias.find(d => d.libres > 0);
   if (primero) elegirDia(primero.fecha);
+  else $('#horas').innerHTML = `<div class="vacio">No quedan horarios libres en los próximos ${estado.info.diasMax} días. Prueba con otro servicio o escríbenos.</div>`;
+}
+
+function marcarHora() {
+  $('#datoHora').textContent = estado.hora ? `${fechaCorta(estado.fecha)}, ${estado.hora}` : '';
+  $('#eleccion').innerHTML = estado.hora ? `<b>${estado.hora}</b> ${fechaCorta(estado.fecha)}` : '';
 }
 
 // ---------- paso 2: calendario y horarios ----------
@@ -116,29 +143,35 @@ $('#mesSig').onclick = () => moverMes(1);
 async function elegirDia(fecha) {
   estado.fecha = fecha; estado.hora = null;
   $('#a3').disabled = true;
+  marcarHora();
   if (fecha.slice(0, 7) !== estado.mes) { estado.mes = fecha.slice(0, 7); }
   pintarMes();
-  $('#horariosTitulo').innerHTML = `Horarios para el <b>${fechaLarga(fecha)}</b>`;
-  $('#horas').innerHTML = '<div class="vacio">Cargando…</div>';
-  const r = await api(`/horarios?servicio=${estado.servicio.id}&fecha=${fecha}`);
+  $('#horariosTitulo').textContent = mayuscula(fechaLarga(fecha));
+  $('#horas').innerHTML = '<div class="vacio">Buscando horarios…</div>';
+  let r;
+  try { r = await api(`/horarios?servicio=${estado.servicio.id}&fecha=${fecha}`); } catch {
+    if (estado.fecha === fecha) $('#horas').innerHTML = '<div class="vacio">No pudimos cargar los horarios. Vuelve a tocar el día.</div>';
+    return;
+  }
   if (estado.fecha !== fecha) return;
-  if (!r.horarios.length) { $('#horas').innerHTML = '<div class="vacio">Ya no quedan horarios este día.</div>'; return; }
+  if (!r.horarios.length) { $('#horas').innerHTML = '<div class="vacio">Alguien tomó el último horario de este día. Elige otro día en el calendario.</div>'; return; }
   const manana = r.horarios.filter(h => h < '12:00'), tarde = r.horarios.filter(h => h >= '12:00');
-  const grupo = (titulo, lista) => lista.length ? `<div class="tramo">${titulo}</div><div class="horas">${lista.map(h =>
-    `<button class="hora" data-h="${h}" aria-pressed="false">${h}</button>`).join('')}</div>` : '';
+  const dur = estado.servicio.duracion;
+  const grupo = (titulo, lista) => lista.length ? `<div class="tramo-bloque"><div class="tramo">${titulo}</div><div class="horas">${lista.map(h =>
+    `<button class="hora" data-h="${h}" aria-pressed="false"><b>${h}</b><span>a ${masMinutos(h, dur)}</span></button>`).join('')}</div></div>` : '';
   $('#horas').innerHTML = grupo('Mañana', manana) + grupo('Tarde', tarde);
   $$('.hora').forEach(b => b.onclick = () => {
     estado.hora = b.dataset.h;
     $$('.hora').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
     $('#a3').disabled = false;
+    marcarHora();
   });
 }
 
 $('#a3').onclick = () => {
-  const d = fechaObj(estado.fecha);
-  $('#resumen3').innerHTML = `
-    <div class="fecha-grande">${d.getUTCDate()}<small>${nombreMes(d.getUTCMonth()).slice(0, 3)}</small></div>
-    <div><b>${esc(estado.servicio.nombre)} · ${estado.hora}</b><span>${fechaLarga(estado.fecha)} · ${duracionTexto(estado.servicio.duracion)} · ${dinero(estado.servicio.precio)}</span></div>`;
+  const s = estado.servicio;
+  $('#resumen3').innerHTML = ficha({servicio: s.nombre, fecha: estado.fecha, inicio: estado.hora, fin: masMinutos(estado.hora, s.duracion),
+    datos: [['Duración', duracionTexto(s.duracion)], ['Valor', dinero(s.precio)]]});
   $('#error3').textContent = '';
   irAPaso(3);
   $('#nombre').focus();
@@ -174,7 +207,8 @@ $('#confirmar').onclick = async () => {
 
 function mostrarListo(datos) {
   const c = estado.cita, i = estado.info;
-  $('#textoListo').innerHTML = `${esc(c.servicio)} el <b>${fechaLarga(c.fecha)}</b> a las <b>${c.inicio}</b>.`;
+  $('#textoListo').innerHTML = ficha({servicio: c.servicio, fecha: c.fecha, inicio: c.inicio, fin: c.fin,
+    datos: [['A nombre de', esc(datos.nombre)], ['Valor', dinero(c.precio)], ['Lugar', esc(i.direccion || i.negocio)]]});
   $('#codigo').textContent = c.codigo;
   const enlace = `${location.origin}/#mi-cita/${c.codigo}`;
   const texto = `Hola, acabo de reservar ${c.servicio} para el ${fechaLarga(c.fecha)} a las ${c.inicio}. Soy ${datos.nombre}. Código: ${c.codigo}`;
@@ -185,7 +219,13 @@ function mostrarListo(datos) {
   irAPaso(4);
 }
 
-$('#otraCita').onclick = e => { e.preventDefault(); estado.servicio = null; pintarServicios(); };
+$('#otraCita').onclick = e => {
+  e.preventDefault();
+  estado.servicio = estado.fecha = estado.hora = null;
+  $('#datoServicio').textContent = '';
+  marcarHora();
+  pintarServicios();
+};
 
 // Archivo .ics para Google Calendar, Outlook o el calendario del celular. Ecuador es UTC-5 todo el año.
 function bajarIcs(c) {
@@ -229,14 +269,12 @@ async function buscarCita(codigo) {
   $('#detalleCita').innerHTML = '';
   try {
     const c = await api(`/citas/${codigo.toUpperCase()}`);
-    const d = fechaObj(c.fecha);
     const puede = c.estado === 'confirmada' && `${c.fecha}T${c.inicio}` > new Date(Date.now() - 5 * 3600e3).toISOString().slice(0, 16);
     $('#detalleCita').innerHTML = `
-      <div class="resumen-cita" style="margin-top:14px">
-        <div class="fecha-grande">${d.getUTCDate()}<small>${nombreMes(d.getUTCMonth()).slice(0, 3)}</small></div>
-        <div><b>${esc(c.servicio)} · ${c.inicio}</b><span>${fechaLarga(c.fecha)} · a nombre de ${esc(c.nombre)} · ${ESTADOS[c.estado]}</span></div>
-      </div>
-      ${puede ? '<button class="boton peligro" id="cancelar">Cancelar esta cita</button>' : ''}`;
+      <div class="resumen-cita estado-${c.estado}">${ficha({servicio: c.servicio, fecha: c.fecha, inicio: c.inicio, fin: c.fin,
+        datos: [['A nombre de', esc(c.nombre)], ['Estado', ESTADOS[c.estado]]]})}</div>
+      ${puede ? '<div class="acciones izquierda"><button class="boton peligro" id="cancelar">Cancelar esta cita</button></div>' : ''}
+      ${c.estado === 'confirmada' && !puede ? '<p class="ayuda">Esta cita ya pasó. Si necesitas algo, escríbenos.</p>' : ''}`;
     if (puede) $('#cancelar').onclick = async () => {
       if (!confirm('¿Seguro que quieres cancelar la cita? El horario quedará libre para otra persona.')) return;
       try {

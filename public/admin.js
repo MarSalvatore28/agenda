@@ -15,7 +15,7 @@ async function iniciar() {
   if (info) {
     $('#negocio').textContent = info.negocio;
     document.title = `Panel · ${info.negocio}`;
-    if (info.demo) $('#pistaDemo').innerHTML = 'Demo: la clave es <b>demo2026</b>.';
+    if (info.demo) $('#pistaDemo').innerHTML = 'Es una demo: la clave es <b>demo2026</b>.';
   }
   token ? mostrarPanel() : mostrarEntrar();
 }
@@ -62,7 +62,7 @@ function pintarCifras(r) {
   $('#cifras').innerHTML = [
     [r.hoy, 'citas pendientes hoy'], [r.proximas, 'citas en los próximos 7 días'],
     [dinero(r.porCobrar), 'por cobrar en esos 7 días'], [r.canceladas, 'canceladas en la última semana']
-  ].map(([n, t]) => `<div class="cifra"><b>${n}</b><span>${t}</span></div>`).join('');
+  ].map(([n, t]) => `<div class="cifra${n === 0 || n === dinero(0) ? ' cero' : ''}"><b>${n}</b><span>${t}</span></div>`).join('');
 }
 
 function pintarTira(lunes, citas) {
@@ -70,7 +70,7 @@ function pintarTira(lunes, citas) {
   for (let i = 0; i < 7; i++) {
     const f = sumar(lunes, i);
     const n = citas.filter(c => c.fecha === f && c.estado !== 'cancelada').length;
-    html += `<button data-f="${f}" aria-pressed="${f === dia}"><small>${diaCorto(f)}</small><b>${fechaObj(f).getUTCDate()}</b><em>${n ? `${n} cita${n > 1 ? 's' : ''}` : ''}</em></button>`;
+    html += `<button data-f="${f}" aria-pressed="${f === dia}"><small>${diaCorto(f)}</small><b>${fechaObj(f).getUTCDate()}</b><em>${n ? `${n}<span> cita${n > 1 ? 's' : ''}</span>` : ''}</em></button>`;
   }
   $('#tira').innerHTML = html;
   $$('#tira button').forEach(b => b.onclick = () => { dia = b.dataset.f; cargar(); });
@@ -84,28 +84,29 @@ function pintarDia(citas, bloqueos) {
   $('#tituloDia').textContent = dia === hoy ? `Hoy, ${larga}` : larga.charAt(0).toUpperCase() + larga.slice(1);
   const activas = citas.filter(c => c.estado !== 'cancelada');
   const total = activas.reduce((s, c) => s + c.precio, 0);
-  $('#subtituloDia').textContent = activas.length ? `${activas.length} cita${activas.length > 1 ? 's' : ''} · ${dinero(total)}` : 'Sin citas';
+  $('#subtituloDia').textContent = activas.length ? `${activas.length} cita${activas.length > 1 ? 's' : ''} que suman ${dinero(total)}` : 'Sin citas';
 
   const filas = [
     ...bloqueos.map(b => ({orden: b.inicio, html: `
       <div class="cita bloqueo">
         <div class="hora-cita">${b.inicio === '00:00' && b.fin === '23:59' ? 'Todo<small>el día</small>' : `${b.inicio}<small>a ${b.fin}</small>`}</div>
-        <div><h3>Bloqueado</h3><p>${esc(b.motivo) || 'Sin motivo'}</p></div>
+        <div class="cita-cuerpo"><h3>Bloqueado</h3><p>${esc(b.motivo) || 'Sin motivo anotado'}</p></div>
         <div class="botones"><button class="chico" data-desbloquear="${b.id}">Quitar bloqueo</button></div>
       </div>`})),
     ...citas.map(c => ({orden: c.inicio, html: `
       <div class="cita ${c.estado}">
         <div class="hora-cita">${c.inicio}<small>a ${c.fin}</small></div>
-        <div>
+        <div class="cita-cuerpo">
           <h3>${esc(c.nombre)} <span class="etiqueta ${c.estado}">${ESTADOS[c.estado]}</span></h3>
-          <p>${esc(c.servicio)} · ${dinero(c.precio)} · ${esc(c.telefono)}${c.email ? ` · ${esc(c.email)}` : ''}</p>
+          <p class="detalles"><span>${esc(c.servicio)}</span><span>${dinero(c.precio)}</span><span>${esc(c.telefono)}</span>${c.email ? `<span>${esc(c.email)}</span>` : ''}</p>
           ${c.notas ? `<p class="nota">“${esc(c.notas)}”</p>` : ''}
         </div>
         <div class="botones">${botones(c)}</div>
       </div>`}))
   ].sort((a, b) => a.orden.localeCompare(b.orden));
 
-  $('#lista').innerHTML = filas.length ? filas.map(f => f.html).join('') : '<div class="vacio">No hay citas este día.</div>';
+  $('#lista').innerHTML = filas.length ? filas.map(f => f.html).join('') :
+    `<div class="vacio">${dia < hoy ? 'Este día no tuvo citas.' : 'Todavía nadie reservó para este día. Si no vas a atender, bloquéalo en «Bloquear un espacio».'}</div>`;
   $$('[data-estado]').forEach(b => b.onclick = () => cambiar(b.dataset.id, b.dataset.estado));
   $$('[data-desbloquear]').forEach(b => b.onclick = async () => {
     await conToken(`/admin/bloqueos/${b.dataset.desbloquear}`, {metodo: 'DELETE'}); cargar();
