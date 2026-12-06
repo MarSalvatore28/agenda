@@ -1,4 +1,4 @@
-import {$, $$, esc, api, fechaObj, nombreMes, fechaLarga, dinero, duracionTexto, hoyEcuador} from './comun.js';
+import {$, $$, esc, api, textoError, fechaObj, nombreMes, fechaLarga, dinero, duracionTexto, hoyEcuador} from './comun.js';
 
 const estado = {info: null, servicio: null, dias: {}, fecha: null, hora: null, mes: null, cita: null};
 
@@ -39,6 +39,7 @@ const sinMovimiento = () => matchMedia('(prefers-reduced-motion: reduce)').match
 const celular = matchMedia('(max-width: 599px)');
 
 function irAPaso(n) {
+  document.body.dataset.paso = n;
   for (let p = 1; p <= 4; p++) $(`#paso${p}`).hidden = p !== n;
   $$('#pasos li').forEach(li => {
     const p = Number(li.dataset.paso);
@@ -86,7 +87,8 @@ async function elegirServicio(id) {
   estado.servicio = estado.info.servicios.find(s => s.id === id);
   estado.fecha = estado.hora = null;
   $$('.servicio').forEach(b => b.setAttribute('aria-pressed', String(Number(b.dataset.id) === id)));
-  $('#ayuda2').textContent = `${estado.servicio.nombre}, ${duracionTexto(estado.servicio.duracion)}. Puedes reservar con hasta ${estado.info.diasMax} días de anticipación.`;
+  $('#ayuda2').innerHTML = `<b>${esc(estado.servicio.nombre)}</b>, ${duracionTexto(estado.servicio.duracion)}.`;
+  $('#anticipacion').textContent = `Puedes reservar con hasta ${estado.info.diasMax} días de anticipación.`;
   $('#datoServicio').textContent = estado.servicio.nombre;
   marcarHora();
   $('#horas').innerHTML = '';
@@ -186,7 +188,7 @@ async function elegirDia(fecha) {
   const manana = r.horarios.filter(h => h < '12:00'), tarde = r.horarios.filter(h => h >= '12:00');
   const dur = estado.servicio.duracion;
   const grupo = (titulo, lista) => lista.length ? `<div class="tramo-bloque"><div class="tramo">${titulo}</div><div class="horas">${lista.map(h =>
-    `<button class="hora" data-h="${h}" aria-pressed="false"><b>${h}</b><span>a ${masMinutos(h, dur)}</span></button>`).join('')}</div></div>` : '';
+    `<button class="hora" data-h="${h}" aria-pressed="false"><b>${h}</b><span class="fin">a ${masMinutos(h, dur)}</span></button>`).join('')}</div></div>` : '';
   $('#horas').innerHTML = grupo('Mañana', manana) + grupo('Tarde', tarde);
   $$('.hora').forEach(b => b.onclick = () => {
     estado.hora = b.dataset.h;
@@ -301,18 +303,44 @@ async function buscarCita(codigo) {
     $('#detalleCita').innerHTML = `
       <div class="resumen-cita estado-${c.estado}">${ficha({servicio: c.servicio, fecha: c.fecha, inicio: c.inicio, fin: c.fin,
         datos: [['A nombre de', esc(c.nombre)], ['Estado', ESTADOS[c.estado]]]})}</div>
-      ${puede ? '<div class="acciones izquierda"><button class="boton peligro" id="cancelar">Cancelar esta cita</button></div>' : ''}
+      ${puede ? `<div class="acciones izquierda" id="accionesCita"><button class="boton peligro" id="cancelar">Cancelar esta cita</button></div>
+        <div class="confirmar-cancelar" id="confirmarCancelar" role="group" aria-labelledby="preguntaCancelar" hidden>
+          <p id="preguntaCancelar"><b>¿Cancelar la cita?</b> El horario quedará libre para otra persona y no se puede deshacer.</p>
+          <div class="acciones izquierda">
+            <button class="boton peligro" id="siCancelar">Sí, cancelar la cita</button>
+            <button class="boton claro" id="noCancelar">No, mantenerla</button>
+          </div>
+          <p class="error" id="errorCancelar" role="alert"></p>
+        </div>` : ''}
       ${c.estado === 'confirmada' && !puede ? '<p class="ayuda">Esta cita ya pasó. Si necesitas algo, escríbenos.</p>' : ''}`;
-    if (puede) $('#cancelar').onclick = async () => {
-      if (!confirm('¿Seguro que quieres cancelar la cita? El horario quedará libre para otra persona.')) return;
-      try {
-        await api(`/citas/${codigo}/cancelar`, {metodo: 'POST'});
-        buscarCita(codigo);
-      } catch (e) { $('#errorCodigo').textContent = e.message; }
-    };
+    if (puede) prepararCancelar(codigo);
   } catch (e) {
-    $('#errorCodigo').textContent = e.message;
+    $('#errorCodigo').textContent = textoError(e);
   }
+}
+
+// Cancelar pide confirmación en la misma ficha: se abre debajo, Escape o «No» la cierran
+// y el foco vuelve al botón que la abrió.
+function prepararCancelar(codigo) {
+  const abrir = $('#cancelar'), caja = $('#confirmarCancelar'), si = $('#siCancelar'), no = $('#noCancelar');
+  const cerrar = () => { caja.hidden = true; $('#accionesCita').hidden = false; $('#errorCancelar').textContent = ''; abrir.focus(); };
+  abrir.onclick = () => { $('#accionesCita').hidden = true; caja.hidden = false; no.focus(); };
+  no.onclick = cerrar;
+  caja.onkeydown = e => { if (e.key === 'Escape' && !si.disabled) { e.preventDefault(); cerrar(); } };
+  si.onclick = async () => {
+    si.disabled = no.disabled = true; si.textContent = 'Cancelando…';
+    $('#errorCancelar').textContent = '';
+    try {
+      await api(`/citas/${codigo}/cancelar`, {metodo: 'POST'});
+      await buscarCita(codigo);
+      $('#detalleCita').insertAdjacentHTML('beforeend', '<p class="ayuda" role="status">Listo, la cita quedó cancelada y el horario ya está libre.</p>');
+      $('#detalleCita .ficha')?.setAttribute('tabindex', '-1');
+      $('#detalleCita .ficha')?.focus();
+    } catch (e) {
+      $('#errorCancelar').textContent = textoError(e);
+      si.disabled = no.disabled = false; si.textContent = 'Sí, cancelar la cita';
+    }
+  };
 }
 
 iniciar();

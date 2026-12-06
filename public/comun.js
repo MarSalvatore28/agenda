@@ -15,6 +15,12 @@ export async function api(ruta, {metodo = 'GET', datos, token} = {}) {
   return cuerpo;
 }
 
+// Mensaje de error listo para mostrar: con punto final y, si falló la red, qué hacer.
+export function textoError(e) {
+  const m = e?.estado ? e.message : 'No se pudo conectar. Revisa tu conexión y vuelve a intentarlo';
+  return /[.!?]$/.test(m) ? m : `${m}.`;
+}
+
 const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 const DIAS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
 

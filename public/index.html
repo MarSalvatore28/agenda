@@ -6,6 +6,20 @@
 <title>Reservar cita</title>
 <meta name="description" content="Reserva tu cita en línea: elige el servicio, el día y la hora.">
 <meta name="theme-color" content="#ffffff">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_EC">
+<meta property="og:site_name" content="Agenda">
+<meta property="og:title" content="Reserva tu cita en línea">
+<meta property="og:description" content="Elige el servicio, el día y la hora. Guarda tu código para ver o cancelar la cita. Demo con un consultorio ficticio.">
+<meta property="og:url" content="https://agenda-29o.pages.dev/">
+<meta property="og:image" content="https://agenda-29o.pages.dev/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Hoja de agenda con los horarios del día y una cita marcada como reservada.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Reserva tu cita en línea">
+<meta name="twitter:description" content="Elige el servicio, el día y la hora. Guarda tu código para ver o cancelar la cita. Demo con un consultorio ficticio.">
+<meta name="twitter:image" content="https://agenda-29o.pages.dev/og.png">
 <link rel="icon" href="icono.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/sofia-sans-condensed-800.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/atkinson-hyperlegible-400.woff2" as="font" type="font/woff2" crossorigin>
@@ -46,8 +60,8 @@
       </section>
 
       <section id="paso2" hidden>
-        <h2>Elige el día y la hora</h2>
-        <p class="ayuda"><span id="ayuda2"></span> <button type="button" class="enlace solo-movil" data-volver="1">Cambiar servicio</button></p>
+        <h2 class="titulo-paso2">Elige el día y la hora</h2>
+        <p class="ayuda ayuda2"><span id="ayuda2"></span> <span class="sin-movil" id="anticipacion"></span> <button type="button" class="enlace solo-movil" data-volver="1">Cambiar servicio</button></p>
         <div class="columnas">
           <div class="calendario">
             <div class="calendario-cab">
