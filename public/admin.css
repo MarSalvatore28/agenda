@@ -1,6 +1,10 @@
 .cabecera-enlaces { display: flex; gap: 24px; align-items: center; }
 
-/* Entrar */
+/* Entrar: en el margen, la fecha del día como en la hoja de la agenda */
+.hoja-fecha { display: flex; flex-direction: column; align-items: flex-end; padding-top: 30px; color: var(--tinta); }
+.hoja-fecha span { font-size: var(--t-chico); color: var(--gris); line-height: 1.3; }
+.hoja-fecha span:first-child { font-weight: 700; color: var(--rojo-texto); text-transform: capitalize; }
+.hoja-fecha b { font: 800 96px/.9 var(--rotulo); letter-spacing: -0.03em; font-variant-numeric: tabular-nums; margin: 6px 0 4px; }
 .entrar { max-width: 520px; }
 .entrar form { max-width: 400px; }
 .entrar .boton { width: 100%; margin-top: 16px; }
@@ -30,24 +34,41 @@
 
 /* Lista del día: la hora cuelga a la izquierda de la doble línea roja */
 .lista { margin-top: 28px; border-top: 2px solid var(--tinta); }
-.cita { display: grid; grid-template-columns: 128px minmax(0, 1fr); grid-template-areas: "hora cuerpo" "hora botones"; border-bottom: 1px solid var(--renglon); }
+.cita { display: grid; grid-template-columns: 128px minmax(0, 1fr) auto; grid-template-areas: "hora cuerpo botones"; border-bottom: 1px solid var(--renglon);
+  transition: opacity .15s; }
+.cita.guardando { opacity: .55; }
 .hora-cita { grid-area: hora; padding: 18px 20px 18px 0; text-align: right; font: 800 var(--t-grande)/1 var(--rotulo); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
 .hora-cita small { display: block; margin-top: 6px; font: 400 var(--t-chico)/1.2 var(--texto); letter-spacing: 0; color: var(--gris); }
-.cita-cuerpo { grid-area: cuerpo; padding: 20px 0 0 24px; border-left: var(--orilla); min-width: 0; }
+.cita-cuerpo { grid-area: cuerpo; padding: 18px 20px 18px 24px; border-left: var(--orilla); min-width: 0; }
 .cita h3 { font: 800 var(--t-medio)/1.05 var(--rotulo); }
 .detalles { display: flex; flex-wrap: wrap; gap: 2px 20px; margin-top: 6px; color: var(--gris); }
 .detalles span:first-child { color: var(--tinta); font-weight: 700; }
 .nota { margin-top: 6px; font-style: italic; color: var(--azul); }
-.cita .botones { grid-area: botones; display: flex; flex-wrap: wrap; align-items: center; padding: 14px 0 18px 24px; border-left: var(--orilla); }
+.cita .botones { grid-area: botones; display: flex; align-items: flex-start; gap: 8px; padding: 18px 0; }
 
-.chico { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 14px; border: 1px solid var(--linea-form); background: var(--papel);
-  color: var(--tinta); font: 700 var(--t-chico)/1 var(--texto); text-decoration: none; white-space: nowrap; border-radius: 2px; }
-.chico + .chico { margin-left: -1px; }
-.chico:hover { background: var(--tinte); color: var(--azul); position: relative; }
+.chico { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 0 14px; border: 1px solid var(--linea-form);
+  background: var(--papel); color: var(--tinta); font: 700 var(--t-chico)/1 var(--texto); text-decoration: none; white-space: nowrap; border-radius: 2px; cursor: pointer; }
+.chico:hover { background: var(--tinte); color: var(--azul); }
 .chico:active { background: var(--tinte-2); }
-.chico:focus-visible { position: relative; z-index: 1; }
-.chico.wa { margin-right: 12px; border-color: var(--azul); color: var(--azul); }
-.chico.wa + .chico { margin-left: 0; }
+.chico:disabled { color: var(--gris); cursor: wait; }
+.chico.principal { border-color: var(--azul); color: var(--azul); }
+
+/* Menú «Más» de cada cita */
+.mas { position: relative; }
+.mas summary { list-style: none; padding: 0 10px 0 14px; }
+.mas summary::-webkit-details-marker { display: none; }
+.mas summary .ico { transition: transform .15s; }
+.mas[open] summary { background: var(--tinte); color: var(--azul); border-color: var(--azul); }
+.mas[open] summary .ico { transform: rotate(180deg); }
+.menu { position: absolute; top: calc(100% + 4px); right: 0; z-index: 10; min-width: 200px; padding: 4px 0; background: var(--papel);
+  border: 1px solid var(--tinta); border-radius: 2px; box-shadow: var(--sombra); }
+.opcion { display: flex; align-items: center; width: 100%; min-height: 44px; padding: 0 16px; border: 0; background: none; color: var(--tinta);
+  font: 700 var(--t-chico)/1.2 var(--texto); text-align: left; text-decoration: none; white-space: nowrap; cursor: pointer; }
+.opcion:hover { background: var(--tinte); color: var(--azul); }
+.opcion:active { background: var(--tinte-2); }
+.opcion:focus-visible { outline-offset: -3px; }
+.opcion.peligro { margin-top: 4px; border-top: 1px solid var(--renglon); color: var(--rojo-texto); }
+.opcion.peligro:hover { background: var(--rojo-tinte); color: var(--rojo-press); }
 
 .etiqueta { display: inline-block; margin-left: 8px; padding: 3px 8px; border: 1.5px solid currentColor; border-radius: 2px; vertical-align: 4px;
   font: 700 var(--t-chico)/1 var(--texto); letter-spacing: 0; }
@@ -58,32 +79,48 @@
 .cita.atendida .hora-cita, .cita.no_asistio .hora-cita { color: var(--gris); }
 .cita.cancelada .hora-cita, .cita.cancelada h3 { color: var(--gris); text-decoration: line-through; text-decoration-color: var(--rojo); text-decoration-thickness: 3px; }
 .cita.cancelada h3 .etiqueta { text-decoration: none; }
+/* Bloqueo: rayado a mano, como se tacha un espacio en la agenda de papel */
 .cita.bloqueo .cita-cuerpo, .cita.bloqueo .botones { background: repeating-linear-gradient(-45deg, transparent 0 9px, rgba(215, 38, 61, .14) 9px 10px); }
-.cita.bloqueo .cita-cuerpo { padding-bottom: 0; }
 .cita.bloqueo h3 { color: var(--rojo-texto); }
 .lista .vacio { padding: 28px 0 28px 152px; border-bottom: 1px solid var(--renglon); position: relative; }
 .lista .vacio::before { content: ""; position: absolute; left: 128px; top: 0; bottom: 0; border-left: var(--orilla); }
 
 /* Costado */
-.cifras { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); border-top: 2px solid var(--tinta); }
-.cifra { padding: 16px 12px 16px 0; border-bottom: 1px solid var(--renglon); min-width: 0; }
-.cifra:nth-child(even) { padding-left: 16px; border-left: 1px solid var(--renglon); }
-.cifra b { display: block; font: 800 var(--t-grande)/1.05 var(--rotulo); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
-.cifra.cero b { color: var(--gris-claro); }
-.cifra span { display: block; margin-top: 4px; font-size: var(--t-chico); color: var(--gris); line-height: 1.35; }
+/* Resumen: renglones de libro de cuentas, el número a la derecha */
+.resumen h3, .bloquear h3 { font: 800 var(--t-medio)/1.05 var(--rotulo); margin-bottom: 12px; }
+.cifras { margin: 0; border-top: 2px solid var(--tinta); }
+.cifra { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; min-height: 52px; padding: 10px 0; border-bottom: 1px solid var(--renglon); }
+.cifra dt { font-size: var(--t-chico); color: var(--gris); line-height: 1.35; }
+.cifra dd { margin: 0; font: 800 var(--t-medio)/1 var(--rotulo); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cifra.cero dd { color: var(--gris); font-weight: 600; }
 
 .bloquear { margin-top: 48px; }
-.bloquear h3 { font: 800 var(--t-medio)/1.05 var(--rotulo); margin-bottom: 8px; }
+.bloquear h3 { margin-bottom: 8px; }
 .bloquear .ayuda { font-size: var(--t-chico); margin-bottom: 18px; }
 .bloquear .formulario { grid-template-columns: minmax(0, 1fr); }
 .bloquear .acciones { margin-top: 18px; }
 .casilla label { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 14px; cursor: pointer; }
 .casilla input[type="checkbox"] { width: 20px; height: 20px; min-height: 0; margin: 0; padding: 0; accent-color: var(--azul); }
-.horas-bloqueo { display: flex; align-items: center; gap: 8px; padding: 0 14px 10px; }
-.horas-bloqueo input { width: auto; flex: 1; min-width: 0; padding: 6px 8px; border: 1px solid var(--linea-form); border-radius: 2px; background: var(--papel); }
+.horas-bloqueo { display: flex; align-items: center; gap: 8px; padding: 0 14px 12px; }
+.horas-bloqueo input { width: auto; flex: 1; min-width: 0; min-height: 44px; padding: 4px 8px; border: 1px solid var(--linea-form); border-radius: 2px; background: var(--papel);
+  font: 600 var(--t-medio)/1 var(--rotulo); font-variant-numeric: tabular-nums; }
+.horas-bloqueo input:focus { border-color: var(--azul); outline: none; box-shadow: inset 0 -3px 0 var(--azul); }
 .horas-bloqueo span { color: var(--gris); }
 
+/* Campos de fecha y hora con la letra de la agenda; el selector del navegador sigue disponible */
+.bloqueo input[type="date"] { font: 600 var(--t-medio)/1.2 var(--rotulo); font-variant-numeric: tabular-nums; padding-bottom: 2px; }
+.bloqueo input::-webkit-calendar-picker-indicator { width: 22px; height: 22px; padding: 4px; margin-right: -4px; cursor: pointer; opacity: 1; border-radius: 2px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232340c0' stroke-width='2' stroke-linecap='round'%3E%3Crect x='3.5' y='5' width='17' height='15.5' rx='1'/%3E%3Cpath d='M3.5 10h17M8 3v4M16 3v4'/%3E%3C/svg%3E") center / 20px no-repeat; }
+.bloqueo input[type="time"]::-webkit-calendar-picker-indicator {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232340c0' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='8.5'/%3E%3Cpath d='M12 7.5V12l3 2'/%3E%3C/svg%3E"); background-size: 18px; }
+.bloqueo input::-webkit-calendar-picker-indicator:hover { background-color: var(--tinte-2); }
+.bloqueo input::-webkit-datetime-edit-day-field:focus, .bloqueo input::-webkit-datetime-edit-month-field:focus,
+.bloqueo input::-webkit-datetime-edit-year-field:focus, .bloqueo input::-webkit-datetime-edit-hour-field:focus,
+.bloqueo input::-webkit-datetime-edit-minute-field:focus, .bloqueo input::-webkit-datetime-edit-ampm-field:focus { background: var(--azul); color: #fff; border-radius: 2px; }
+.campo-nota { padding: 0 14px 12px; font-size: var(--t-chico); color: var(--azul); }
+
 @media (max-width: 1023px) {
+  .hoja-fecha { display: none; }
   .tablero { grid-template-columns: minmax(0, 1fr); gap: 48px; }
   .lateral { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px; }
   .bloquear { margin-top: 0; }
@@ -95,10 +132,10 @@
   .cabecera-enlaces { gap: 20px; }
   .tablero { padding-top: 24px; }
   .lista { margin-top: 20px; }
-  .cita { grid-template-columns: 96px minmax(0, 1fr); }
+  .cita { grid-template-columns: 96px minmax(0, 1fr); grid-template-areas: "hora cuerpo" "hora botones"; }
   .hora-cita { padding: 16px 14px 16px 0; }
   .cita-cuerpo { padding: 16px 0 0 16px; }
-  .cita .botones { padding: 12px 0 16px 16px; gap: 8px 0; }
+  .cita .botones { padding: 12px 0 16px 16px; border-left: var(--orilla); }
   .lista .vacio { padding-left: 112px; }
   .lista .vacio::before { left: 96px; }
   .lateral { grid-template-columns: minmax(0, 1fr); }
@@ -113,8 +150,7 @@
   .hora-cita { padding-right: 12px; }
   .cita-cuerpo { padding-left: 14px; }
   .cita .botones { padding-left: 14px; }
-  .chico.wa { flex: 1 0 100%; margin-right: 0; }
-  .chico:not(.wa) { flex: 1; padding: 0 8px; }
+  .cita .botones > .chico { flex: 1; min-width: 0; padding: 4px 10px; white-space: normal; line-height: 1.2; text-align: center; }
   .lista .vacio { padding-left: 98px; }
   .lista .vacio::before { left: 84px; }
 }

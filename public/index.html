@@ -31,10 +31,10 @@
   <main class="hoja" id="vistaReserva">
     <nav class="margen" aria-label="Pasos de la reserva">
       <ol class="pasos" id="pasos">
-        <li data-paso="1">Servicio<span class="dato" id="datoServicio"></span></li>
-        <li data-paso="2">Día y hora<span class="dato" id="datoHora"></span></li>
-        <li data-paso="3">Tus datos</li>
-        <li data-paso="4">Listo</li>
+        <li data-paso="1"><button type="button" class="paso" disabled>Servicio<span class="dato" id="datoServicio"></span></button></li>
+        <li data-paso="2"><button type="button" class="paso" disabled>Día y hora<span class="dato" id="datoHora"></span></button></li>
+        <li data-paso="3"><span class="paso">Tus datos</span></li>
+        <li data-paso="4"><span class="paso">Listo</span></li>
       </ol>
     </nav>
 
@@ -47,26 +47,26 @@
 
       <section id="paso2" hidden>
         <h2>Elige el día y la hora</h2>
-        <p class="ayuda" id="ayuda2"></p>
+        <p class="ayuda"><span id="ayuda2"></span> <button type="button" class="enlace solo-movil" data-volver="1">Cambiar servicio</button></p>
         <div class="columnas">
           <div class="calendario">
             <div class="calendario-cab">
               <b id="mes"></b>
-              <div class="flechas"><button id="mesAnt" aria-label="Mes anterior">‹</button><button id="mesSig" aria-label="Mes siguiente">›</button></div>
+              <div class="flechas"><button type="button" id="mesAnt" aria-label="Mes anterior"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5"/></svg></button><button type="button" id="mesSig" aria-label="Mes siguiente"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5"/></svg></button></div>
             </div>
             <div class="semana" aria-hidden="true"><span>lu</span><span>ma</span><span>mi</span><span>ju</span><span>vi</span><span>sá</span><span>do</span></div>
             <div class="dias" id="dias"></div>
             <div class="leyenda"><span>hay horarios</span><span class="pocos">quedan pocos</span></div>
           </div>
-          <div class="dia-elegido">
+          <div class="dia-elegido" id="diaElegido" aria-live="polite">
             <p class="horarios-titulo" id="horariosTitulo">Elige un día en el calendario.</p>
             <div id="horas"></div>
           </div>
         </div>
         <div class="acciones fija">
           <p class="eleccion" id="eleccion" aria-live="polite"></p>
-          <button class="boton claro" data-volver="1">Cambiar servicio</button>
-          <button class="boton" id="a3" disabled>Continuar</button>
+          <button type="button" class="boton claro sin-movil" data-volver="1">Cambiar servicio</button>
+          <button type="button" class="boton" id="a3" disabled>Continuar</button>
         </div>
       </section>
 
@@ -106,7 +106,7 @@
 
   <!-- Consultar o cancelar -->
   <main class="hoja" id="vistaMiCita" hidden>
-    <div class="margen"><a class="volver" href="#">‹ Volver a reservar</a></div>
+    <div class="margen"><a class="volver" href="#"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5"/></svg>Volver a reservar</a></div>
     <div class="cuerpo">
       <section>
         <h2>Tu cita</h2>

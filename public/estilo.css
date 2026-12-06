@@ -9,6 +9,7 @@
   --tinta: #161a2e;
   --gris: #5b6175;
   --gris-claro: #a2a7b6;
+  --gris-ejemplo: #656b80;
   --azul: #2340c0;
   --azul-hover: #1a32a3;
   --azul-press: #13267f;
@@ -18,6 +19,9 @@
   --linea-form: #7184ae;
   --rojo: #d7263d;
   --rojo-texto: #b51d2e;
+  --rojo-press: #941725;
+  --rojo-tinte: #fbeaec;
+  --sombra: 0 6px 18px rgba(22, 26, 46, .14), 0 1px 3px rgba(22, 26, 46, .12);
 
   --t-chico: 14px;
   --t-cuerpo: 17px;
@@ -41,6 +45,17 @@ h1, h2, h3 { margin: 0; }
 p { margin: 0; }
 :focus-visible { outline: 3px solid var(--azul); outline-offset: 2px; }
 [hidden] { display: none !important; }
+::selection { background: var(--tinte-2); color: var(--tinta); }
+input, textarea { caret-color: var(--azul); }
+
+/* Íconos dibujados: una sola línea de 2px, del color del texto */
+.ico { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Botón con aspecto de enlace, para acciones dentro del texto */
+.enlace { display: inline; padding: 0; border: 0; background: none; color: var(--azul); font-weight: 700;
+  text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
+.enlace:hover { color: var(--azul-hover); }
+.solo-movil { display: none; }
 
 .envoltura { max-width: 1200px; margin: 0 auto; padding: 0 32px; }
 
@@ -68,14 +83,18 @@ p { margin: 0; }
 .cuerpo { border-left: var(--orilla); padding: 36px 0 56px 40px; min-width: 0; }
 
 .pasos { list-style: none; margin: 0; padding: 0; position: sticky; top: 24px; }
-.pasos li { position: relative; padding: 6px 0; color: var(--gris); }
+.pasos li { position: relative; color: var(--gris); }
 .pasos li + li { margin-top: 10px; }
+.pasos .paso { display: block; width: 100%; padding: 6px 0; border: 0; background: none; color: inherit; font: inherit; text-align: inherit; }
+.pasos button.paso:disabled { cursor: default; }
+.pasos button.paso:not(:disabled):hover { color: var(--azul); }
+.pasos button.paso:not(:disabled):hover .dato { text-decoration: underline; text-underline-offset: 3px; }
 .pasos li.hecho { color: var(--tinta); }
 .pasos li.actual { color: var(--tinta); font-weight: 700; }
 .pasos li.actual::after { content: ""; position: absolute; right: -26px; top: 18px; width: 18px; height: 3px; background: var(--rojo); }
 .pasos .dato { display: block; font-size: var(--t-chico); font-weight: 400; color: var(--azul); line-height: 1.35; }
 .pasos .dato:empty { display: none; }
-.volver { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; color: var(--tinta); text-decoration-color: var(--azul); }
+.volver { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-weight: 700; color: var(--tinta); text-decoration-color: var(--azul); }
 
 /* Títulos */
 .cuerpo h2, .entrar h2 { font: 800 var(--t-grande)/1.05 var(--rotulo); letter-spacing: -0.02em; margin-bottom: 10px; }
@@ -93,7 +112,7 @@ p { margin: 0; }
 .servicio:hover { background: var(--tinte); }
 .servicio:hover b { color: var(--azul); }
 .servicio:active { background: var(--tinte-2); }
-.servicio[aria-pressed="true"] { background: var(--tinte); box-shadow: inset 4px 0 0 var(--azul); }
+.servicio[aria-pressed="true"] { background: var(--tinte); }
 .servicio[aria-pressed="true"] b { color: var(--azul); }
 .servicio:focus-visible { outline-offset: -3px; }
 
@@ -103,7 +122,7 @@ p { margin: 0; }
 .calendario-cab { display: flex; align-items: center; justify-content: space-between; height: 56px; }
 .calendario-cab b { font: 800 var(--t-medio)/1.05 var(--rotulo); text-transform: capitalize; }
 .flechas { display: flex; }
-.flechas button { width: 44px; height: 44px; border: 1px solid var(--linea-form); background: var(--papel); font-size: var(--t-medio); line-height: 1; border-radius: 2px; }
+.flechas button { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border: 1px solid var(--linea-form); background: var(--papel); border-radius: 2px; }
 .flechas button + button { margin-left: -1px; }
 .flechas button:hover:not(:disabled) { background: var(--tinte); color: var(--azul); }
 .flechas button:active:not(:disabled) { background: var(--tinte-2); }
@@ -133,6 +152,7 @@ p { margin: 0; }
 .leyenda span.pocos::before { background: var(--rojo); }
 
 .horarios-titulo { display: flex; align-items: center; height: 56px; font: 800 var(--t-medio)/1.05 var(--rotulo); }
+.tramo-bloque { min-width: 0; }
 #horas { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 0 24px; }
 .tramo { font-size: var(--t-chico); color: var(--gris); padding: 8px 0; line-height: 22px; border-bottom: 2px solid var(--tinta); }
 .horas { display: grid; }
@@ -166,7 +186,7 @@ p { margin: 0; }
 .boton.claro:hover { background: var(--tinte); color: var(--azul); }
 .boton.claro:active { background: var(--tinte-2); }
 .boton.peligro { background: var(--rojo-texto); }
-.boton.peligro:hover { background: #941725; }
+.boton.peligro:hover { background: var(--rojo-press); }
 
 .error { color: var(--rojo-texto); font-weight: 700; margin-top: 14px; }
 .error:empty { display: none; }
@@ -196,7 +216,7 @@ p { margin: 0; }
 .campo textarea { min-height: 88px; resize: vertical; }
 .campo:focus-within { position: relative; z-index: 1; border-color: var(--azul); box-shadow: inset 0 -3px 0 var(--azul); background: var(--tinte); }
 .campo:hover:not(:focus-within) { border-color: var(--tinta); position: relative; }
-.campo input::placeholder { color: var(--gris-claro); }
+.campo input::placeholder, .campo textarea::placeholder { color: var(--gris-ejemplo); }
 
 /* Confirmación */
 .tarjeta { position: relative; max-width: 600px; margin-top: 24px; padding: 8px 24px 24px; border: 1.5px solid var(--tinta); border-top: 8px solid var(--azul); }
@@ -204,8 +224,8 @@ p { margin: 0; }
 .codigo-titulo { margin-top: 20px; font-size: var(--t-chico); color: var(--gris); }
 .codigo { font: 700 var(--t-medio)/1.2 var(--texto); letter-spacing: .14em; color: var(--azul); user-select: all; }
 .sello-reservada { position: absolute; top: 26px; right: 22px; padding: 4px 12px; border: var(--orilla); border-width: 4px; color: var(--rojo-texto);
-  font: 800 var(--t-medio)/1 var(--rotulo); transform: rotate(-7deg); animation: sellar .5s .25s cubic-bezier(.3, 1.4, .5, 1) both; }
-@keyframes sellar { from { opacity: 0; transform: rotate(-7deg) scale(2.2); } }
+  font: 800 var(--t-medio)/1 var(--rotulo); transform: rotate(-7deg); animation: sellar .35s .25s cubic-bezier(.22, 1, .36, 1) both; }
+@keyframes sellar { from { opacity: 0; transform: rotate(-7deg) scale(1.6); } }
 
 .listo > p:last-child { margin-top: 24px; }
 .listo > p:last-child a { display: inline-flex; align-items: center; min-height: 44px; }
@@ -228,15 +248,18 @@ p { margin: 0; }
   .margen:empty { display: none; }
   .cuerpo { border-left: 0; padding: 28px 0 48px; }
   .pasos { position: static; display: flex; gap: 24px; overflow-x: auto; }
-  .pasos li { padding: 12px 0; white-space: nowrap; }
+  .pasos .paso { padding: 12px 0; white-space: nowrap; }
   .pasos li + li { margin-top: 0; }
   .pasos li.actual::after { right: auto; left: 0; top: auto; bottom: 0; width: 100%; height: 3px; background: var(--tinta); }
   .pasos .dato { display: none; }
   .volver { padding: 4px 0; }
 }
 
+/* Tableta: calendario y horarios lado a lado; los horarios en una sola columna */
 @media (max-width: 899px) {
-  .columnas { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+  .columnas { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 24px; }
+  #horas { grid-auto-flow: row; gap: 16px; }
+  .horas { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 12px; }
 }
 
 /* Celular */
@@ -260,6 +283,8 @@ p { margin: 0; }
     padding: 12px 20px calc(12px + env(safe-area-inset-bottom)); background: var(--papel); border-top: 2px solid var(--tinta); }
   .acciones.fija .eleccion { grid-column: 1 / -1; }
   .acciones .boton { flex: 1; padding: 0 16px; }
+  .dias > span, .dia { height: 50px; }
+  .hora { height: 50px; }
   .formulario { grid-template-columns: minmax(0, 1fr); }
   .ficha { grid-template-columns: 88px minmax(0, 1fr); }
   .ficha-hora { padding-right: 12px; }
@@ -268,6 +293,33 @@ p { margin: 0; }
   .ficha-datos { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 8px 16px; }
   .sello-reservada { position: static; display: inline-block; margin: 4px 0 4px 4px; }
   .buscar-codigo .boton { padding: 0 18px; }
+}
+
+/* Celular angosto: los horarios se abren debajo de la semana elegida */
+@media (max-width: 599px) {
+  .solo-movil { display: inline; }
+  .sin-movil { display: none; }
+  .cuerpo { padding-bottom: 0; }
+  #paso2 .ayuda { margin-bottom: 8px; }
+  .columnas { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  #horas { grid-auto-flow: column; gap: 0 16px; }
+  .horas { grid-template-columns: minmax(0, 1fr); }
+  .dia-elegido { padding-top: 8px; }
+  .dia-elegido.en-semana .hora { height: 46px; }
+  .dia-elegido.en-semana { grid-column: 1 / -1; position: relative; margin: 0 -20px; padding: 4px 20px 16px; background: var(--tinte);
+    border-bottom: 1px solid var(--renglon); scroll-margin: 120px 0 96px; }
+  /* Muesca que señala el día elegido */
+  .dia-elegido.en-semana::before { content: ""; position: absolute; top: -1px; left: calc(20px + (100% - 40px) / 7 * (var(--col) + .5) - 8px);
+    border: 8px solid transparent; border-top-color: var(--azul); border-bottom: 0; }
+  .dia-elegido.en-semana .horarios-titulo { height: 44px; font-size: var(--t-cuerpo); }
+  .dia-elegido.en-semana .tramo { padding-top: 0; }
+  .dia-elegido.en-semana .hora:not([aria-pressed="true"]):hover { background: var(--tinte-2); }
+  .dia-elegido.en-semana .vacio { border-bottom: 0; }
+  .leyenda { margin-top: 10px; }
+  .acciones.fija { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; margin-top: 20px; }
+  .acciones.fija .eleccion { grid-column: auto; line-height: 1.25; }
+  .acciones.fija .eleccion b { display: block; }
+  .eleccion:empty::before { content: "Elige una hora"; }
 }
 
 @media (max-width: 480px) {

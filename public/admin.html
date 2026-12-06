@@ -27,7 +27,7 @@
 
   <!-- Inicio de sesión -->
   <section class="hoja" id="vistaEntrar">
-    <div class="margen"></div>
+    <div class="margen hoja-fecha" id="fechaHoy" aria-hidden="true"></div>
     <div class="cuerpo entrar">
       <h2>Entrar al panel</h2>
       <p class="ayuda" id="pistaDemo">Escribe la clave del consultorio.</p>
@@ -48,9 +48,9 @@
           <p class="ayuda" id="subtituloDia"></p>
         </div>
         <div class="flechas">
-          <button id="diaAnt" aria-label="Día anterior">‹</button>
-          <button class="hoy-boton" id="diaHoy">Hoy</button>
-          <button id="diaSig" aria-label="Día siguiente">›</button>
+          <button type="button" id="diaAnt" aria-label="Día anterior" title="Día anterior (tecla ←)"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5"/></svg></button>
+          <button type="button" class="hoy-boton" id="diaHoy">Hoy</button>
+          <button type="button" id="diaSig" aria-label="Día siguiente" title="Día siguiente (tecla →)"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5"/></svg></button>
         </div>
       </div>
       <div class="tira" id="tira"></div>
@@ -58,15 +58,16 @@
     </section>
 
     <aside class="lateral">
-      <section aria-label="Resumen">
-        <div class="cifras" id="cifras"></div>
+      <section class="resumen" aria-labelledby="tituloResumen">
+        <h3 id="tituloResumen">Resumen</h3>
+        <dl class="cifras" id="cifras"></dl>
       </section>
 
       <section class="bloquear">
         <h3>Bloquear un espacio</h3>
         <p class="ayuda">Para feriados, vacaciones o un rato en que no vas a atender. Nadie podrá reservar en ese horario.</p>
         <form class="formulario bloqueo" id="formBloqueo">
-          <div class="campo ancho"><label for="bFecha">Día</label><input id="bFecha" type="date" required></div>
+          <div class="campo ancho"><label for="bFecha">Día</label><input id="bFecha" type="date" required aria-describedby="bFechaTexto"><span class="campo-nota" id="bFechaTexto"></span></div>
           <div class="campo ancho casilla">
             <label for="bTodo"><input type="checkbox" id="bTodo" checked> Todo el día</label>
             <div class="horas-bloqueo" id="horasBloqueo" hidden>
@@ -76,7 +77,7 @@
           <div class="campo ancho"><label for="bMotivo">Motivo <small>solo lo ves tú</small></label><input id="bMotivo" maxlength="120" placeholder="Feriado, congreso, trámite"></div>
         </form>
         <p class="error" id="errorBloqueo" role="alert"></p>
-        <div class="acciones izquierda"><button class="boton" id="bloquear">Bloquear</button></div>
+        <div class="acciones izquierda"><button type="button" class="boton" id="bloquear">Bloquear</button></div>
       </section>
     </aside>
   </main>

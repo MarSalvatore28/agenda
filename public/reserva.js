@@ -35,16 +35,24 @@ function enrutar() {
 }
 addEventListener('hashchange', enrutar);
 
+const sinMovimiento = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const celular = matchMedia('(max-width: 599px)');
+
 function irAPaso(n) {
   for (let p = 1; p <= 4; p++) $(`#paso${p}`).hidden = p !== n;
   $$('#pasos li').forEach(li => {
     const p = Number(li.dataset.paso);
     li.classList.toggle('hecho', p < n);
     li.classList.toggle('actual', p === n);
+    if (p === n) li.setAttribute('aria-current', 'step'); else li.removeAttribute('aria-current');
+    // Los pasos ya hechos sirven para volver, salvo cuando la cita ya quedó reservada.
+    const b = li.querySelector('button');
+    if (b) b.disabled = !(p < n && n < 4);
   });
-  scrollTo({top: 0, behavior: 'smooth'});
+  scrollTo({top: 0, behavior: sinMovimiento() ? 'auto' : 'smooth'});
 }
 $$('[data-volver]').forEach(b => b.onclick = () => irAPaso(Number(b.dataset.volver)));
+$$('#pasos li button').forEach(b => b.onclick = () => irAPaso(Number(b.closest('li').dataset.paso)));
 
 const mayuscula = t => t.charAt(0).toUpperCase() + t.slice(1);
 const fechaCorta = f => { const d = fechaObj(f); return `${['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'][d.getUTCDay()]} ${d.getUTCDate()} ${nombreMes(d.getUTCMonth()).slice(0, 3)}`; };
@@ -108,6 +116,10 @@ function marcarHora() {
 // ---------- paso 2: calendario y horarios ----------
 
 function pintarMes() {
+  // Antes de redibujar, los horarios vuelven a su columna para no perderse con el calendario.
+  const panel = $('#diaElegido');
+  $('.columnas').append(panel);
+  panel.classList.remove('en-semana');
   const [a, m] = estado.mes.split('-').map(Number);
   $('#mes').textContent = `${nombreMes(m - 1)} ${a}`;
   const primero = fechaObj(`${estado.mes}-01`);
@@ -123,13 +135,29 @@ function pintarMes() {
       aria-label="${fechaLarga(f)}${libres ? `, ${libres} horarios` : ', sin horarios'}">${d}${libres ? `<i class="${pocos ? 'pocos' : ''}"></i>` : ''}</button>`;
   }
   $('#dias').innerHTML = html;
+  ponerHorariosBajoLaSemana();
   $$('.dia[data-f]').forEach(b => b.onclick = async () => {
     await elegirDia(b.dataset.f);
-    if (matchMedia('(max-width: 720px)').matches) $('#horariosTitulo').scrollIntoView({behavior: 'smooth', block: 'start'});
+    if (celular.matches) $('#diaElegido').scrollIntoView({behavior: sinMovimiento() ? 'auto' : 'smooth', block: 'nearest'});
   });
   $('#mesAnt').disabled = estado.mes <= estado.rango[0].slice(0, 7);
   $('#mesSig').disabled = estado.mes >= estado.rango[1].slice(0, 7);
 }
+
+// En el celular los horarios se abren justo debajo de la semana del día elegido,
+// así el día y la hora se eligen sin bajar hasta el final del calendario.
+function ponerHorariosBajoLaSemana() {
+  if (!celular.matches || !estado.fecha) return;
+  const celdas = [...$('#dias').children];
+  const i = celdas.findIndex(c => c.dataset.f === estado.fecha);
+  if (i < 0) return;
+  const panel = $('#diaElegido');
+  panel.style.setProperty('--col', i % 7);
+  panel.classList.add('en-semana');
+  const finDeSemana = Math.ceil((i + 1) / 7) * 7;
+  $('#dias').insertBefore(panel, celdas[finDeSemana] || null);
+}
+celular.addEventListener('change', () => { if (estado.mes) pintarMes(); });
 
 function moverMes(n) {
   const [a, m] = estado.mes.split('-').map(Number);
