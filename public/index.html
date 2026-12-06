@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reservar cita</title>
+<meta name="description" content="Reserva tu cita en línea: elige el servicio, el día y la hora.">
+<meta name="theme-color" content="#2f5d46">
+<link rel="icon" href="icono.svg" type="image/svg+xml">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<div class="envoltura">
+  <header class="cabecera">
+    <div class="marca">
+      <div class="sello" id="sello">·</div>
+      <div><h1 id="negocio">Cargando…</h1><p id="profesional"></p></div>
+    </div>
+    <a class="enlace-boton" href="#mi-cita" id="irMiCita">Ya tengo una cita</a>
+  </header>
+
+  <div class="aviso-demo" id="avisoDemo" hidden>
+    Esta es una demo con un consultorio ficticio. Puedes reservar con datos de prueba; las citas se borran cada día.
+    El panel está en <a href="/admin">/admin</a> con la clave <b>demo2026</b>.
+  </div>
+
+  <!-- Reserva -->
+  <main id="vistaReserva">
+    <ol class="pasos" id="pasos">
+      <li data-paso="1">Servicio</li><li data-paso="2">Día y hora</li><li data-paso="3">Tus datos</li><li data-paso="4">Listo</li>
+    </ol>
+
+    <section class="panel" id="paso1">
+      <h2>¿Qué necesitas?</h2>
+      <p class="ayuda">Elige el servicio. La duración ya está calculada.</p>
+      <div class="servicios" id="servicios"></div>
+    </section>
+
+    <section class="panel" id="paso2" hidden>
+      <h2>Elige el día y la hora</h2>
+      <p class="ayuda" id="ayuda2"></p>
+      <div class="columnas">
+        <div>
+          <div class="calendario-cab">
+            <b id="mes"></b>
+            <div class="flechas"><button id="mesAnt" aria-label="Mes anterior">‹</button> <button id="mesSig" aria-label="Mes siguiente">›</button></div>
+          </div>
+          <div class="semana"><span>lu</span><span>ma</span><span>mi</span><span>ju</span><span>vi</span><span>sá</span><span>do</span></div>
+          <div class="dias" id="dias"></div>
+          <div class="leyenda"><span>Hay horarios</span><span class="pocos">Quedan pocos</span></div>
+        </div>
+        <div>
+          <p class="horarios-titulo" id="horariosTitulo">Elige un día en el calendario.</p>
+          <div id="horas"></div>
+        </div>
+      </div>
+      <div class="acciones">
+        <button class="boton claro" data-volver="1">Cambiar servicio</button>
+        <button class="boton" id="a3" disabled>Continuar</button>
+      </div>
+    </section>
+
+    <section class="panel" id="paso3" hidden>
+      <h2>Tus datos</h2>
+      <p class="ayuda">Solo lo necesario para confirmarte la cita.</p>
+      <div class="resumen-cita" id="resumen3"></div>
+      <form class="formulario" id="formDatos" novalidate>
+        <div class="campo ancho"><label for="nombre">Nombre y apellido</label><input id="nombre" autocomplete="name" required maxlength="80"></div>
+        <div class="campo"><label for="telefono">Celular <small>(WhatsApp)</small></label><input id="telefono" type="tel" inputmode="tel" autocomplete="tel" placeholder="0991234567" required></div>
+        <div class="campo"><label for="email">Correo <small>(opcional)</small></label><input id="email" type="email" autocomplete="email"></div>
+        <div class="campo ancho"><label for="notas">¿Algo que debamos saber? <small>(opcional)</small></label><textarea id="notas" maxlength="500"></textarea></div>
+      </form>
+      <p class="error" id="error3"></p>
+      <div class="acciones">
+        <button class="boton claro" data-volver="2">Atrás</button>
+        <button class="boton" id="confirmar">Confirmar cita</button>
+      </div>
+    </section>
+
+    <section class="panel listo" id="paso4" hidden>
+      <div class="check">✓</div>
+      <h2>Tu cita está reservada</h2>
+      <p id="textoListo"></p>
+      <div>Guarda este código para ver o cancelar tu cita:</div>
+      <div class="codigo" id="codigo"></div>
+      <div class="acciones">
+        <button class="boton claro" id="bajarIcs">Agregar a mi calendario</button>
+        <a class="boton" id="avisarWa" target="_blank" rel="noopener">Avisar por WhatsApp</a>
+      </div>
+      <p><a href="#" id="otraCita">Reservar otra cita</a></p>
+    </section>
+  </main>
+
+  <!-- Consultar o cancelar -->
+  <main id="vistaMiCita" hidden>
+    <section class="panel">
+      <h2>Tu cita</h2>
+      <p class="ayuda">Escribe el código de 8 letras que te dimos al reservar.</p>
+      <form id="formCodigo" style="display:flex;gap:10px;flex-wrap:wrap">
+        <div class="campo" style="flex:1;min-width:200px"><input id="inCodigo" maxlength="8" placeholder="Ej. K7MP2QXA" style="text-transform:uppercase;letter-spacing:.12em" autocomplete="off"></div>
+        <button class="boton">Buscar</button>
+      </form>
+      <p class="error" id="errorCodigo"></p>
+      <div id="detalleCita"></div>
+      <p><a href="#">← Volver a reservar</a></p>
+    </section>
+  </main>
+
+  <p class="pie" id="pie"></p>
+</div>
+
+<script type="module" src="reserva.js"></script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+{
+  "name": "agenda",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Reservas de citas en línea para consultorios y profesionales, con panel de administración.",
+  "type": "module",
+  "scripts": {
+    "test": "node --test",
+    "dev": "wrangler d1 migrations apply agenda --local && wrangler pages dev --port 8788",
+    "deploy": "wrangler d1 migrations apply agenda --remote && wrangler pages deploy --branch main"
+  },
+  "author": "Marlo Valle",
+  "license": "UNLICENSED"
+}

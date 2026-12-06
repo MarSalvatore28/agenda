@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Panel · Agenda</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#2f5d46">
+<link rel="icon" href="icono.svg" type="image/svg+xml">
+<link rel="stylesheet" href="estilo.css">
+<link rel="stylesheet" href="admin.css">
+</head>
+<body>
+<div class="envoltura">
+  <header class="cabecera">
+    <div class="marca">
+      <div class="sello">✓</div>
+      <div><h1 id="negocio">Panel</h1><p>Agenda del consultorio</p></div>
+    </div>
+    <div style="display:flex;gap:8px">
+      <a class="enlace-boton" href="/" target="_blank">Ver página de reservas</a>
+      <button class="enlace-boton" id="salir" hidden>Salir</button>
+    </div>
+  </header>
+
+  <!-- Inicio de sesión -->
+  <section class="panel entrar" id="vistaEntrar">
+    <h2>Entrar al panel</h2>
+    <p class="ayuda" id="pistaDemo"></p>
+    <form id="formEntrar">
+      <div class="campo"><label for="clave">Clave</label><input id="clave" type="password" autocomplete="current-password" required></div>
+      <p class="error" id="errorEntrar"></p>
+      <button class="boton" style="width:100%;justify-content:center">Entrar</button>
+    </form>
+  </section>
+
+  <!-- Panel -->
+  <main id="vistaPanel" hidden>
+    <div class="cifras" id="cifras"></div>
+
+    <section class="panel">
+      <div class="barra-dia">
+        <div>
+          <h2 id="tituloDia"></h2>
+          <p class="ayuda" id="subtituloDia" style="margin:2px 0 0"></p>
+        </div>
+        <div class="flechas">
+          <button id="diaAnt" aria-label="Día anterior">‹</button>
+          <button class="enlace-boton" id="diaHoy">Hoy</button>
+          <button id="diaSig" aria-label="Día siguiente">›</button>
+        </div>
+      </div>
+      <div class="tira" id="tira"></div>
+      <div id="lista"></div>
+    </section>
+
+    <section class="panel">
+      <h2>Bloquear un espacio</h2>
+      <p class="ayuda">Para feriados, vacaciones o un rato en que no vas a atender. Nadie podrá reservar en ese horario.</p>
+      <form class="formulario bloqueo" id="formBloqueo">
+        <div class="campo"><label for="bFecha">Día</label><input id="bFecha" type="date" required></div>
+        <div class="campo"><label for="bTodo"><input type="checkbox" id="bTodo" checked> Todo el día</label>
+          <div class="horas-bloqueo" id="horasBloqueo" hidden>
+            <input id="bIni" type="time" value="12:00" aria-label="Desde"> a <input id="bFin" type="time" value="14:00" aria-label="Hasta">
+          </div>
+        </div>
+        <div class="campo ancho"><label for="bMotivo">Motivo <small>(solo lo ves tú)</small></label><input id="bMotivo" maxlength="120" placeholder="Ej. Feriado, congreso, trámite"></div>
+      </form>
+      <p class="error" id="errorBloqueo"></p>
+      <div class="acciones"><button class="boton" id="bloquear">Bloquear</button></div>
+    </section>
+  </main>
+</div>
+<script type="module" src="admin.js"></script>
+</body>
+</html>

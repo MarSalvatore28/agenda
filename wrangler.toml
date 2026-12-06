@@ -1,0 +1,14 @@
+name = "agenda"
+pages_build_output_dir = "./public"
+compatibility_date = "2026-11-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "agenda"
+database_id = "0a93e7de-0396-46d2-a2aa-640a1a37caff"
+migrations_dir = "migrations"
+
+# DEMO = "1" muestra el aviso de demo, genera citas de ejemplo y reinicia los datos cada día.
+# Para un consultorio real, quítalo.
+[vars]
+DEMO = "1"

@@ -1,0 +1,49 @@
+.entrar { max-width: 380px; margin: 40px auto; }
+
+.cifras { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 18px; }
+.cifra { background: var(--tarjeta); border: 1px solid var(--linea); border-radius: var(--radio); padding: 14px 16px; }
+.cifra b { display: block; font: 600 28px/1.1 var(--serif); font-variant-numeric: tabular-nums; }
+.cifra span { font-size: 13px; color: var(--suave); }
+
+.barra-dia { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+.barra-dia h2 { font-size: 22px; }
+.barra-dia .flechas { display: flex; gap: 6px; align-items: center; }
+.flechas .enlace-boton { width: auto; height: 34px; padding: 0 14px; }
+
+.tira { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-bottom: 16px; }
+.tira button { border: 1px solid var(--linea); background: var(--papel); border-radius: 10px; padding: 7px 4px; cursor: pointer; line-height: 1.2; }
+.tira button small { display: block; font-size: 11px; color: var(--suave); text-transform: uppercase; letter-spacing: .05em; }
+.tira button b { font-size: 16px; }
+.tira button em { display: block; font-style: normal; font-size: 11px; color: var(--verde); min-height: 1.2em; }
+.tira button[aria-pressed="true"] { background: var(--verde); border-color: var(--verde); color: #fff; }
+.tira button[aria-pressed="true"] small, .tira button[aria-pressed="true"] em { color: #e3ece5; }
+
+.cita { display: grid; grid-template-columns: 74px 1fr auto; gap: 14px; align-items: start; padding: 14px 0; border-top: 1px solid var(--linea); }
+.cita:first-child { border-top: 0; }
+.cita .hora-cita { font: 600 17px/1.2 var(--serif); font-variant-numeric: tabular-nums; }
+.cita .hora-cita small { display: block; font: 12px var(--sans); color: var(--suave); }
+.cita h3 { font: 600 16px var(--sans); }
+.cita p { margin: 2px 0 0; font-size: 14px; color: var(--suave); }
+.cita .nota { font-style: italic; }
+.cita .botones { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+.chico { border: 1px solid var(--linea); background: var(--tarjeta); border-radius: 999px; padding: 6px 11px; font-size: 13px; cursor: pointer; text-decoration: none; color: var(--tinta); white-space: nowrap; }
+.chico:hover { border-color: var(--verde); color: var(--verde); }
+.chico.wa { border-color: #b9dcc4; color: #1d6b3a; }
+.etiqueta { display: inline-block; font-size: 12px; font-weight: 600; padding: 2px 9px; border-radius: 999px; margin-left: 6px; vertical-align: 1px; }
+.etiqueta.confirmada { background: var(--verde-claro); color: var(--verde); }
+.etiqueta.atendida { background: #e6eefb; color: #2b5797; }
+.etiqueta.no_asistio { background: #fbeee0; color: #8a5a14; }
+.etiqueta.cancelada { background: #f6e4e1; color: var(--rojo); }
+.cita.cancelada h3, .cita.cancelada .hora-cita { text-decoration: line-through; opacity: .55; }
+.cita.bloqueo { background: repeating-linear-gradient(-45deg, transparent 0 8px, #efebe2 8px 16px); border-radius: 10px; padding: 12px; border: 0; margin: 6px 0; }
+
+.horas-bloqueo { display: flex; gap: 8px; align-items: center; }
+.horas-bloqueo input { width: auto !important; }
+.campo label input[type="checkbox"] { width: auto; margin-right: 6px; }
+
+@media (max-width: 720px) {
+  .cifras { grid-template-columns: repeat(2, 1fr); }
+  .cita { grid-template-columns: 60px 1fr; }
+  .cita .botones { grid-column: 1 / -1; justify-content: flex-start; }
+  .tira button b { font-size: 14px; }
+}
