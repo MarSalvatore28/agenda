@@ -193,7 +193,9 @@ function confirmarCancelacion(fila) {
   const dlg = $('#dialogoCancelar');
   const nombre = fila.querySelector('h3').firstChild.textContent.trim();
   const hora = fila.querySelector('.hora-cita').firstChild.textContent.trim();
-  $('#dialogoTexto').textContent = `La cita de ${nombre}, ${fechaLarga(dia)} a las ${hora}, queda cancelada y el horario vuelve a estar libre para reservas.`;
+  const hoy = hoyEcuador();
+  const cuando = dia === hoy ? 'hoy' : dia === sumar(hoy, 1) ? 'mañana' : `el ${fechaLarga(dia)}`;
+  $('#dialogoTexto').textContent = `La cita de ${nombre}, ${cuando} a las ${hora}, queda cancelada y el horario vuelve a estar libre para reservas.`;
   const volver = fila.querySelector('summary') || fila.querySelector('.botones button');
   dlg.returnValue = '';
   dlg.showModal();

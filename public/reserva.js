@@ -36,9 +36,10 @@ function enrutar() {
 addEventListener('hashchange', enrutar);
 
 const sinMovimiento = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
-const celular = matchMedia('(max-width: 599px)');
+const celular = matchMedia('(max-width: 720px)');
 
-function irAPaso(n) {
+// Al cambiar de paso el foco pasa al título, así el lector de pantalla anuncia dónde estás.
+function irAPaso(n, enfocar = true) {
   document.body.dataset.paso = n;
   for (let p = 1; p <= 4; p++) $(`#paso${p}`).hidden = p !== n;
   $$('#pasos li').forEach(li => {
@@ -51,6 +52,7 @@ function irAPaso(n) {
     if (b) b.disabled = !(p < n && n < 4);
   });
   scrollTo({top: 0, behavior: sinMovimiento() ? 'auto' : 'smooth'});
+  if (enfocar) $(`#paso${n} h2`).focus({preventScroll: true});
 }
 $$('[data-volver]').forEach(b => b.onclick = () => irAPaso(Number(b.dataset.volver)));
 $$('#pasos li button').forEach(b => b.onclick = () => irAPaso(Number(b.closest('li').dataset.paso)));
@@ -73,14 +75,14 @@ function ficha({servicio, fecha, inicio, fin, datos = []}) {
 
 // ---------- paso 1: servicio ----------
 
-function pintarServicios() {
+function pintarServicios(primeraVez = true) {
   $('#servicios').innerHTML = estado.info.servicios.map(s => `
     <button class="servicio" data-id="${s.id}" aria-pressed="false">
       <b>${esc(s.nombre)}</b><span class="detalle">${esc(s.detalle)}</span>
       <span class="duracion">${duracionTexto(s.duracion)}</span><span class="precio">${dinero(s.precio)}</span>
     </button>`).join('');
   $$('.servicio').forEach(b => b.onclick = () => elegirServicio(Number(b.dataset.id)));
-  irAPaso(1);
+  irAPaso(1, !primeraVez);
 }
 
 async function elegirServicio(id) {
@@ -134,7 +136,7 @@ function pintarMes() {
     const libres = estado.dias[f] ?? 0;
     const pocos = libres > 0 && libres <= 3;
     html += `<button class="dia${f === hoy ? ' hoy' : ''}" data-f="${f}" ${libres ? '' : 'disabled'} aria-pressed="${f === estado.fecha}"
-      aria-label="${fechaLarga(f)}${libres ? `, ${libres} horarios` : ', sin horarios'}">${d}${libres ? `<i class="${pocos ? 'pocos' : ''}"></i>` : ''}</button>`;
+      aria-label="${f === hoy ? 'hoy, ' : ''}${fechaLarga(f)}${libres ? `, ${libres} horarios` : ', sin horarios'}">${d}${libres ? `<i class="${pocos ? 'pocos' : ''}"></i>` : ''}</button>`;
   }
   $('#dias').innerHTML = html;
   ponerHorariosBajoLaSemana();
@@ -178,13 +180,16 @@ async function elegirDia(fecha) {
   pintarMes();
   $('#horariosTitulo').textContent = mayuscula(fechaLarga(fecha));
   $('#horas').innerHTML = '<div class="vacio">Buscando horarios…</div>';
+  $('#avisoHorarios').textContent = '';
   let r;
   try { r = await api(`/horarios?servicio=${estado.servicio.id}&fecha=${fecha}`); } catch {
     if (estado.fecha === fecha) $('#horas').innerHTML = '<div class="vacio">No pudimos cargar los horarios. Vuelve a tocar el día.</div>';
     return;
   }
   if (estado.fecha !== fecha) return;
-  if (!r.horarios.length) { $('#horas').innerHTML = '<div class="vacio">Alguien tomó el último horario de este día. Elige otro día en el calendario.</div>'; return; }
+  const n = r.horarios.length;
+  $('#avisoHorarios').textContent = `${mayuscula(fechaLarga(fecha))}: ${n ? `${n} horario${n > 1 ? 's' : ''} libre${n > 1 ? 's' : ''}` : 'sin horarios libres'}.`;
+  if (!n) { $('#horas').innerHTML = '<div class="vacio">Alguien tomó el último horario de este día. Elige otro día en el calendario.</div>'; return; }
   const manana = r.horarios.filter(h => h < '12:00'), tarde = r.horarios.filter(h => h >= '12:00');
   const dur = estado.servicio.duracion;
   const grupo = (titulo, lista) => lista.length ? `<div class="tramo-bloque"><div class="tramo">${titulo}</div><div class="horas">${lista.map(h =>
@@ -221,17 +226,30 @@ $('#confirmar').onclick = async () => {
   const boton = $('#confirmar');
   boton.disabled = true; boton.textContent = 'Reservando…';
   $('#error3').textContent = '';
+  marcarCampo(null);
   try {
     estado.cita = await api('/citas', {metodo: 'POST', datos});
     localStorage.setItem('agenda.datos', JSON.stringify({nombre: datos.nombre, telefono: datos.telefono, email: datos.email}));
     mostrarListo(datos);
   } catch (e) {
-    $('#error3').textContent = e.message;
+    $('#error3').textContent = textoError(e);
+    marcarCampo(e.estado === 400 ? CAMPO_DEL_ERROR.find(([re]) => re.test(e.message))?.[1] : null);
     if (e.estado === 409) setTimeout(() => { irAPaso(2); elegirDia(estado.fecha); }, 1600);
   } finally {
     boton.disabled = false; boton.textContent = 'Confirmar cita';
   }
 };
+
+// El mensaje de error señala la casilla que hay que corregir y el foco va a ella.
+const CAMPO_DEL_ERROR = [[/nombre/i, 'nombre'], [/celular/i, 'telefono'], [/correo/i, 'email'], [/notas/i, 'notas']];
+function marcarCampo(id) {
+  for (const c of ['nombre', 'telefono', 'email', 'notas']) {
+    const el = $(`#${c}`);
+    if (c === id) { el.setAttribute('aria-invalid', 'true'); el.setAttribute('aria-describedby', 'error3'); el.focus(); }
+    else { el.removeAttribute('aria-invalid'); el.removeAttribute('aria-describedby'); }
+  }
+}
+$('#formDatos').addEventListener('input', e => { if (e.target.getAttribute('aria-invalid')) { e.target.removeAttribute('aria-invalid'); e.target.removeAttribute('aria-describedby'); } });
 
 // ---------- paso 4: listo ----------
 
@@ -254,7 +272,7 @@ $('#otraCita').onclick = e => {
   estado.servicio = estado.fecha = estado.hora = null;
   $('#datoServicio').textContent = '';
   marcarHora();
-  pintarServicios();
+  pintarServicios(false);
 };
 
 // Archivo .ics para Google Calendar, Outlook o el calendario del celular. Ecuador es UTC-5 todo el año.
@@ -297,6 +315,8 @@ $('#formCodigo').onsubmit = e => {
 async function buscarCita(codigo) {
   $('#errorCodigo').textContent = '';
   $('#detalleCita').innerHTML = '';
+  const boton = $('#buscar');
+  boton.disabled = true; boton.textContent = 'Buscando…';
   try {
     const c = await api(`/citas/${codigo.toUpperCase()}`);
     const puede = c.estado === 'confirmada' && `${c.fecha}T${c.inicio}` > new Date(Date.now() - 5 * 3600e3).toISOString().slice(0, 16);
@@ -316,6 +336,8 @@ async function buscarCita(codigo) {
     if (puede) prepararCancelar(codigo);
   } catch (e) {
     $('#errorCodigo').textContent = textoError(e);
+  } finally {
+    boton.disabled = false; boton.textContent = 'Buscar';
   }
 }
 
@@ -333,9 +355,9 @@ function prepararCancelar(codigo) {
     try {
       await api(`/citas/${codigo}/cancelar`, {metodo: 'POST'});
       await buscarCita(codigo);
-      $('#detalleCita').insertAdjacentHTML('beforeend', '<p class="ayuda" role="status">Listo, la cita quedó cancelada y el horario ya está libre.</p>');
-      $('#detalleCita .ficha')?.setAttribute('tabindex', '-1');
-      $('#detalleCita .ficha')?.focus();
+      // El aviso recibe el foco: así el lector de pantalla lo lee completo.
+      $('#detalleCita').insertAdjacentHTML('beforeend', '<p class="ayuda aviso-listo" tabindex="-1">Listo, la cita quedó cancelada y el horario ya está libre.</p>');
+      $('#detalleCita .aviso-listo').focus();
     } catch (e) {
       $('#errorCancelar').textContent = textoError(e);
       si.disabled = no.disabled = false; si.textContent = 'Sí, cancelar la cita';

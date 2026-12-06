@@ -134,7 +134,7 @@
 
 /* Diálogo: una tarjeta de la agenda con el filo rojo, sobre la página atenuada */
 .dialogo { width: min(460px, calc(100vw - 32px)); max-width: none; padding: 0; border: 1.5px solid var(--tinta); border-top: 8px solid var(--rojo-texto);
-  border-radius: 2px; background: var(--papel); color: var(--tinta); box-shadow: var(--sombra); }
+  border-radius: 0; background: var(--papel); color: var(--tinta); box-shadow: var(--sombra); }
 .dialogo::backdrop { background: rgba(22, 26, 46, .42); }
 .dialogo form { padding: 22px 24px 24px; }
 .dialogo h2 { font: 800 var(--t-medio)/1.1 var(--rotulo); margin-bottom: 8px; }

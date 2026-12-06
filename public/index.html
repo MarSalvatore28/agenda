@@ -54,13 +54,13 @@
 
     <div class="cuerpo">
       <section id="paso1">
-        <h2>¿Qué necesitas?</h2>
+        <h2 tabindex="-1">¿Qué necesitas?</h2>
         <p class="ayuda">Elige el servicio. Te mostramos solo los horarios donde cabe completo.</p>
         <div class="servicios" id="servicios"></div>
       </section>
 
       <section id="paso2" hidden>
-        <h2 class="titulo-paso2">Elige el día y la hora</h2>
+        <h2 class="titulo-paso2" tabindex="-1">Elige el día y la hora</h2>
         <p class="ayuda ayuda2"><span id="ayuda2"></span> <span class="sin-movil" id="anticipacion"></span> <button type="button" class="enlace solo-movil" data-volver="1">Cambiar servicio</button></p>
         <div class="columnas">
           <div class="calendario">
@@ -70,13 +70,14 @@
             </div>
             <div class="semana" aria-hidden="true"><span>lu</span><span>ma</span><span>mi</span><span>ju</span><span>vi</span><span>sá</span><span>do</span></div>
             <div class="dias" id="dias"></div>
-            <div class="leyenda"><span>hay horarios</span><span class="pocos">quedan pocos</span></div>
+            <div class="leyenda"><span>hay horarios</span><span class="pocos">quedan pocos</span><span class="hoy">hoy</span></div>
           </div>
-          <div class="dia-elegido" id="diaElegido" aria-live="polite">
+          <div class="dia-elegido" id="diaElegido">
             <p class="horarios-titulo" id="horariosTitulo">Elige un día en el calendario.</p>
             <div id="horas"></div>
           </div>
         </div>
+        <p class="lector" id="avisoHorarios" aria-live="polite"></p>
         <div class="acciones fija">
           <p class="eleccion" id="eleccion" aria-live="polite"></p>
           <button type="button" class="boton claro sin-movil" data-volver="1">Cambiar servicio</button>
@@ -85,7 +86,7 @@
       </section>
 
       <section id="paso3" hidden>
-        <h2>Tus datos</h2>
+        <h2 tabindex="-1">Tus datos</h2>
         <p class="ayuda">Solo lo necesario para confirmarte la cita.</p>
         <div class="resumen-cita" id="resumen3"></div>
         <form class="formulario" id="formDatos" novalidate>
@@ -102,7 +103,7 @@
       </section>
 
       <section class="listo" id="paso4" hidden>
-        <h2>Tu cita está reservada</h2>
+        <h2 tabindex="-1">Tu cita está reservada</h2>
         <div class="tarjeta">
           <span class="sello-reservada" aria-hidden="true">Reservada</span>
           <div id="textoListo"></div>
@@ -127,7 +128,7 @@
         <p class="ayuda">Escribe el código de 8 caracteres que te dimos al reservar.</p>
         <form class="buscar-codigo" id="formCodigo">
           <div class="campo"><label for="inCodigo">Código</label><input id="inCodigo" maxlength="8" placeholder="K7MP2QXA" autocomplete="off" spellcheck="false"></div>
-          <button class="boton">Buscar</button>
+          <button class="boton" id="buscar">Buscar</button>
         </form>
         <p class="error" id="errorCodigo" role="alert"></p>
         <div id="detalleCita"></div>
