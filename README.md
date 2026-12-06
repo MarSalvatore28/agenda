@@ -59,7 +59,7 @@ test/              pruebas
 
 ## Correrlo en tu máquina
 
-Necesitas Node.js 18 o superior.
+Necesitas Node.js 22.12 o superior (lo pide wrangler).
 
 ```bash
 cp .dev.vars.example .dev.vars   # clave del panel y secreto para firmar la sesión

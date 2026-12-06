@@ -6,8 +6,8 @@
   "type": "module",
   "scripts": {
     "test": "node --test",
-    "dev": "wrangler d1 migrations apply agenda --local && wrangler pages dev --port 8788",
-    "deploy": "wrangler d1 migrations apply agenda --remote && wrangler pages deploy --branch main"
+    "dev": "npx wrangler d1 migrations apply agenda --local && npx wrangler pages dev --port 8788",
+    "deploy": "npx wrangler d1 migrations apply agenda --remote && npx wrangler pages deploy --branch main"
   },
   "author": "Marlo Valle",
   "license": "UNLICENSED"
